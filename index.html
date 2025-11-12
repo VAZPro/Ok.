@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OFFTool Custom Key Generator (ADMIN)</title>
+    <title>OFFTool Custom Key Updater (ADMIN)</title>
     <style>
         body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4; }
-        .container { max-width: 700px; margin: auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 0 15px rgba(0, 0, 0, 0.2); }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 0 15px rgba(0, 0, 0, 0.2); }
         h1 { color: #333; text-align: center; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
         label { display: block; margin-top: 15px; font-weight: bold; color: #007bff; }
-        input[type="number"], input[type="text"] { 
+        input[type="number"], input[type="text"], textarea { 
             width: 100%; 
             padding: 10px; 
             margin-top: 5px; 
@@ -18,6 +18,7 @@
             border-radius: 4px; 
             font-size: 16px;
         }
+        textarea { height: 150px; font-family: 'Courier New', Courier, monospace; }
         button { 
             background-color: #28a745; 
             color: white; 
@@ -32,13 +33,13 @@
         }
         button:hover { background-color: #218838; }
         .output-box { 
-            background-color: #e9ecef; 
+            background-color: #fff3cd; 
             padding: 20px; 
             border-radius: 4px; 
             margin-top: 25px; 
-            border: 1px dashed #6c757d;
+            border: 1px dashed #ffc107;
         }
-        #json-output { 
+        #updatedJsonOutput { 
             white-space: pre-wrap; 
             background-color: #333; 
             color: #0f0; 
@@ -48,35 +49,53 @@
             font-family: 'Courier New', Courier, monospace;
             font-size: 14px;
         }
-        .warning { color: red; font-weight: bold; margin-top: 10px; }
+        .instruction { color: #dc3545; font-weight: bold; margin-top: 15px; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🔑 OFFTOOL Custom Key Generator (ADMIN)</h1>
+        <h1>🔑 OFFTOOL Key Updater (ADMIN)</h1>
+        <p class="instruction">BƯỚC 1: Dán TOÀN BỘ nội dung file keys.json hiện tại trên GitHub vào đây.</p>
+        <textarea id="existingJson" placeholder='{ "OFFTool_Keys": [ ... ] }' required>{
+  "OFFTool_Keys": [
+    {
+      "key": "KEY_ADMIN_MAC_DINH_1",
+      "expiry_date": "2099-12-31",
+      "registered_by": "Admin",
+      "note": "Key VIP tron doi"
+    },
+    {
+      "key": "KEY_MOC_30_NGAY",
+      "expiry_date": "2025-12-15",
+      "registered_by": "Khach A",
+      "note": "Key 30 ngay"
+    }
+  ]
+}
+</textarea>
 
+        <hr style="margin-top: 20px;">
+
+        <p class="instruction">BƯỚC 2: Nhập thông tin Key mới muốn tạo (Admin tùy ý đặt tên Key).</p>
         <label for="customKey">Tên Key Tùy Ý (Ví dụ: CLIENT_TEN, KEY_VIP_1):</label>
-        <input type="text" id="customKey" value="Đặt Túy ý" required>
+        <input type="text" id="customKey" value="KEY_KHACH_HANG_MOI" required>
 
         <label for="expiryDays">Thời hạn sử dụng (Ngày):</label>
         <input type="number" id="expiryDays" value="30" min="1">
 
         <label for="registeredBy">Đăng ký cho:</label>
-        <input type="text" id="registeredBy" value="Admin">
+        <input type="text" id="registeredBy" value="Khach Hang Moi">
 
         <label for="keyNote">Ghi chú (Note):</label>
-        <input type="text" id="keyNote" value="Key 30 ngay cho khach">
+        <input type="text" id="keyNote" value="Key 30 ngay">
 
-        <button onclick="generateKey()">Tạo Key và Xuất JSON</button>
+        <button onclick="updateKeys()">Tạo Key Mới & Cập nhật TOÀN BỘ JSON</button>
 
         <div class="output-box">
-            <h2>Kết quả Xuất Key:</h2>
-            <p><strong>Key:</strong> <span id="newKey">---</span></p>
-            <p><strong>Hạn sử dụng:</strong> <span id="expiryDate">---</span></p>
-            
-            <p style="margin-top: 15px;"><strong>Dòng JSON cần chèn vào keys.json:</strong></p>
-            <pre id="json-output"></pre>
-            <p class="warning">⚠️ Copy dòng JSON trên (bao gồm cả dấu phẩy) và chèn vào mảng "OFFTool_Keys" trong file **keys.json** trên GitHub!</p>
+            <h2>BƯỚC 3: Kết quả JSON Hoàn Chỉnh để Up lên GitHub</h2>
+            <p class="instruction">⭐ COPY TOÀN BỘ nội dung dưới đây và DÁN GHI ĐÈ vào file **keys.json** trên GitHub của bạn.</p>
+            <pre id="updatedJsonOutput">JSON Hoàn Chỉnh sẽ hiển thị ở đây</pre>
+            <p>Key mới được tạo: <strong id="newKeyDisplay">---</strong> (Hết hạn: <strong id="expiryDateDisplay">---</strong>)</p>
         </div>
     </div>
 
@@ -88,14 +107,28 @@
             return `${year}-${month}-${day}`;
         }
 
-        function generateKey() {
+        function updateKeys() {
+            const existingJsonText = document.getElementById('existingJson').value.trim();
             const customKey = document.getElementById('customKey').value.trim();
             const days = parseInt(document.getElementById('expiryDays').value);
             const registeredBy = document.getElementById('registeredBy').value;
             const keyNote = document.getElementById('keyNote').value;
 
-            if (!customKey) {
-                alert("Vui lòng nhập Tên Key Tùy Ý.");
+            if (!customKey || !existingJsonText) {
+                alert("Vui lòng nhập Key Tùy Ý và dán JSON hiện tại.");
+                return;
+            }
+
+            let existingData;
+            try {
+                // Parse JSON hiện tại từ GitHub
+                existingData = JSON.parse(existingJsonText);
+                if (!Array.isArray(existingData.OFFTool_Keys)) {
+                    throw new Error("Cấu trúc JSON không đúng. Phải có mảng 'OFFTool_Keys'.");
+                }
+            } catch (e) {
+                alert("Lỗi: JSON hiện tại không hợp lệ. Vui lòng kiểm tra lại cấu trúc file keys.json.");
+                console.error(e);
                 return;
             }
             
@@ -105,27 +138,29 @@
             expiryDate.setDate(today.getDate() + days);
             const expiryDateStr = formatDate(expiryDate);
             
-            // Hiển thị ra HTML
-            document.getElementById('newKey').textContent = customKey;
-            document.getElementById('expiryDate').textContent = expiryDateStr;
-
-            // Tạo đối tượng JSON
-            const keyObject = {
+            // Tạo đối tượng Key mới
+            const newKeyObject = {
                 "key": customKey,
-                "expiry_date": expiryDateStr,
+                "expiry_date": expiryDateStr, // Định dạng YYYY-MM-DD
                 "registered_by": registeredBy,
                 "note": keyNote
             };
-            
-            // Định dạng JSON cho dễ copy/paste (thêm dấu phẩy và xuống dòng)
-            const jsonOutput = JSON.stringify(keyObject, null, 2);
 
-            // Thêm dấu phẩy vào cuối để dễ chèn vào mảng JSON
-            document.getElementById('json-output').textContent = jsonOutput + ',';
+            // Thêm key mới vào đầu mảng (key mới nhất ở trên)
+            existingData.OFFTool_Keys.unshift(newKeyObject);
+
+            // Xuất JSON hoàn chỉnh
+            const updatedJsonOutput = JSON.stringify(existingData, null, 2);
+
+            document.getElementById('updatedJsonOutput').textContent = updatedJsonOutput;
+            document.getElementById('newKeyDisplay').textContent = customKey;
+            document.getElementById('expiryDateDisplay').textContent = expiryDateStr;
+            
+            alert("ĐÃ CẬP NHẬT JSON! VUI LÒNG COPY NỘI DUNG VÀ GHI ĐÈ FILE keys.json TRÊN GITHUB!");
         }
 
-        // Tự động chạy khi load trang để có kết quả mẫu
-        document.addEventListener('DOMContentLoaded', generateKey);
+        // Tạo key mẫu khi load trang
+        document.addEventListener('DOMContentLoaded', updateKeys);
     </script>
 </body>
 </html>
