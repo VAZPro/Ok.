@@ -1,0 +1,17 @@
+{
+  "OFFTool_Keys": [
+    {
+      "key": "KEY_ADMIN_TRONDOI",
+      "expiry_date": "2099-12-31",
+      "registered_by": "Admin",
+      "note": "Key Vip"
+    },
+    {
+      "key": "KEY_KHACH_A",
+      "expiry_date": "2025-12-15",
+      "registered_by": "Khach Hang A",
+      "note": "Key 30 ngay"
+    }
+    // CHÈN THÊM KEY MỚI VÀO ĐÂY
+  ]
+}
